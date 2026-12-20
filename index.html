@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M9Jf/8jxo2pQkHtafV4iXDp/kJQAbtQQHuiP9zICoKw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Тайный Санта</title>
+<meta name="description" content="Жеребьёвка Тайного Санты: личная ссылка каждому, хотелки с фото, снег и гирлянды.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#5b0f1f;--deep:#360612;--card:#6e1427;--line:#9a3a4c;--ink:#fff7f0;--soft:#f3d6cf;--gold:#f2c14e;--mint:#9fe3c4;--err:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6.5vw,56px);font-weight:900}
+h2{font-size:22px;margin-bottom:14px}
+a{color:var(--gold)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+/* garland */
+.garland{position:relative;height:46px;overflow:hidden;z-index:6}
+.garland svg{position:absolute;left:0;top:0;width:100%;height:46px}
+.bulbs{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 10px}
+.bulbs i{width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-top:var(--y);background:var(--c);box-shadow:0 0 14px 3px var(--c);animation:blink 1.6s infinite alternate;animation-delay:var(--d)}
+.bulbs i::before{content:"";display:block;width:8px;height:6px;margin:-5px auto 0;background:#2b2b2b;border-radius:2px}
+@keyframes blink{0%{opacity:1;filter:brightness(1.2)}100%{opacity:.25;box-shadow:none}}
+
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:var(--deep);padding:18px 0 34px;position:relative}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+header p{color:var(--soft);font-size:17px;max-width:34em}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.steps li{background:#ffffff14;border-radius:999px;padding:6px 14px;font-size:14px}
+.steps b{color:var(--gold)}
+.gift{width:100%;max-width:300px;justify-self:center;overflow:visible}
+.float{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+@media(max-width:700px){header .wrap{grid-template-columns:minmax(0,1fr)}header .gift{max-width:170px;order:-1}}
+
+main{padding:28px 0 60px;position:relative;z-index:6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:var(--card);border-radius:18px;padding:20px;margin-bottom:20px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 0}
+input[type=text],input[type=url],textarea{width:100%;font:16px/1.4 Rubik,sans-serif;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.photo:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:400;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--gold)}
+button,.btn{font:500 16px Rubik,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--gold);color:#3a0a12;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s}
+button:active,.btn:active{transform:scale(.96)}
+.ghost{background:transparent!important;color:var(--ink)!important;border:1px solid #c0606f!important}
+.big{font-size:18px;padding:15px 30px;width:100%;margin-top:18px}
+.status{margin-top:10px;font-size:15px;min-height:1em}
+.bad{color:var(--err)}.ok{color:var(--mint)}
+.count{color:var(--gold)}
+
+/* people */
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.person{background:var(--deep);border-radius:14px;padding:14px;display:grid;gap:10px;animation:pop .35s ease}
+.person .nm{display:flex;gap:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.person .nm input{font-weight:700}
+.person .x{min-height:44px;width:44px;padding:0;flex:none}
+.person .w{grid-column:1/-1;display:grid;gap:8px}
+.person textarea{min-height:64px;background:#ffffff0d}
+.person input[type=url]{background:#ffffff0d}
+.photo{width:84px;height:84px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--soft);cursor:pointer;position:relative;overflow:hidden;background:#ffffff0a}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo .rm{position:absolute;right:2px;top:2px;min-height:26px;width:26px;padding:0;font-size:14px;background:#000a;color:#fff;z-index:2}
+.dupe input{border-color:var(--err)!important}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.addbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#bulk{display:none;margin-top:12px}
+
+/* drawing animation */
+.shuffle{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:0}
+.shuffle span{background:var(--gold);color:#3a0a12;border-radius:999px;padding:6px 14px;font-weight:700;animation:jump .5s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes jump{to{transform:translateY(-12px) rotate(var(--r))}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-top:1px solid #8a2b3d;animation:pop .4s ease backwards;animation-delay:var(--d)}
+.row b{flex:1 1 160px;font-size:17px}
+.row small{color:var(--soft);flex-basis:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#copybox{display:none;margin-top:12px}
+footer{color:var(--soft);font-size:14px;padding-bottom:30px;position:relative;z-index:6}
+
+/* participant */
+#me{display:none;min-height:100vh;position:relative;background:radial-gradient(circle at 50% 30%,#8a1f37,var(--deep) 72%)}
+#me .stage{position:relative;z-index:6;max-width:620px;margin:0 auto;padding:10px 16px 50px;text-align:center}
+#me h1{margin-top:6px}
+#me .sub{color:var(--soft);font-size:17px;margin:8px 0 0}
+#box{width:min(260px,70vw);margin:16px auto 0;display:block;cursor:pointer;overflow:visible}
+#box.shake{animation:shake .12s linear 7}
+@keyframes shake{25%{transform:rotate(-6deg) translateX(-4px)}75%{transform:rotate(6deg) translateX(4px)}}
+#box .lid{transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .8s .3s;transform-box:fill-box;transform-origin:center}
+#box.open .lid{transform:translate(70px,-160px) rotate(35deg);opacity:0}
+#box .glow{opacity:0;transition:opacity .5s}
+#box.open .glow{opacity:1}
+#me.revealed #box{display:none}
+#openBtn{max-width:320px}
+.reel-wrap{display:none;margin:24px auto 0}
+#me.spinning .reel-wrap,#me.revealed .reel-wrap{display:block}
+#me.spinning #openBtn,#me.revealed #openBtn,#me.spinning .hello,#me.revealed .hello{display:none}
+.label{font-size:18px;margin:0}
+.reel{height:1.25em;overflow:hidden;font-family:Unbounded,sans-serif;font-weight:900;font-size:clamp(34px,9vw,60px);color:var(--gold);line-height:1.25;position:relative;mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+#me.revealed .reel{mask-image:none;-webkit-mask-image:none;height:auto;overflow:visible}
+.reel ul{list-style:none;margin:0;padding:0;will-change:transform}
+.reel li{height:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#me.revealed .reel li{white-space:normal;height:auto;overflow-wrap:anywhere}
+#me.revealed .reel ul{transform:none!important;transition:none!important}
+#me.revealed .reel li:not(:last-child){display:none}
+.wish{display:none;margin-top:22px;background:#00000038;border-radius:18px;padding:18px;text-align:start;animation:pop .6s ease}
+#me.revealed .wish{display:block}
+.wish h3{font-size:17px;color:var(--soft);font-weight:400;margin-bottom:10px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:12px}
+.pics:empty{display:none}
+.pics img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#0003;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{text-align:start;padding:8px 10px;border-top:1px solid #8a2b3d;vertical-align:top}
+th{color:var(--soft);font-weight:500}
+td.arrow{color:var(--gold);font-weight:700}
+.wish .txt{font-size:19px;white-space:pre-wrap;margin:0 0 12px}
+.info{display:grid;gap:6px;margin-top:14px}
+.info div{display:flex;gap:10px}.info span{color:var(--soft);flex:0 0 7.5em}
+.secret{color:var(--soft);margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="garland" aria-hidden="true">
+  <svg viewBox="0 0 1000 46" preserveAspectRatio="none"><path d="M0 6 Q 62 34 125 8 T 250 8 T 375 8 T 500 8 T 625 8 T 750 8 T 875 8 T 1000 8" fill="none" stroke="#1d3b22" stroke-width="3"/></svg>
+  <div class="bulbs" id="bulbs"></div>
+</div>
+
+<!-- ======= participant ======= -->
+<div id="me">
+  <div class="stage">
+    <div class="hello">
+      <h1 id="hello">Привет!</h1>
+      <p class="sub" id="evName"></p>
+    </div>
+    <svg id="box" viewBox="0 0 300 300" role="button" tabindex="0" aria-label="Открыть подарок">
+      <circle class="glow" cx="150" cy="150" r="130" fill="url(#rg)"/>
+      <defs><radialGradient id="rg"><stop offset="0" stop-color="#ffe38a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="150" cy="284" rx="110" ry="10" fill="#00000050"/>
+      <rect x="55" y="140" width="190" height="140" rx="8" fill="#c8243e"/>
+      <rect x="55" y="140" width="190" height="22" fill="#9e1830"/>
+      <rect x="136" y="140" width="28" height="140" fill="#f2c14e"/>
+      <g class="lid">
+        <rect x="42" y="104" width="216" height="40" rx="8" fill="#e0334f"/>
+        <rect x="136" y="104" width="28" height="40" fill="#f2c14e"/>
+        <path d="M150 104c-30-40-72-44-74-20s46 22 74 20z" fill="#f2c14e"/>
+        <path d="M150 104c30-40 72-44 74-20s-46 22-74 20z" fill="#e6ad2e"/>
+        <circle cx="150" cy="102" r="11" fill="#ffd56b"/>
+      </g>
+    </svg>
+    <button id="openBtn" class="big">Открыть подарок</button>
+
+    <div class="reel-wrap">
+      <p class="label">Ты — Тайный Санта для</p>
+      <div class="reel"><ul id="reel"></ul></div>
+    </div>
+
+    <div class="wish" id="wish">
+      <h3>Что хочет</h3>
+      <div class="pics" id="wPics"></div>
+      <p class="txt" id="wTxt"></p>
+      <a class="btn" id="wLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Посмотреть подарок</a>
+      <div class="info" id="info"></div>
+      <p class="secret">Тсс! Никому не говори. Эта ссылка — только твоя.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======= organizer ======= -->
+<div id="org">
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Тайный Санта</h1>
+      <p>Впиши всех, добавь каждому хотелку с фото — и получишь по личной ссылке на человека. Пары не увидит никто, даже ты.</p>
+      <ol class="steps"><li><b>1</b> Праздник</li><li><b>2</b> Люди и хотелки</li><li><b>3</b> Жеребьёвка</li><li><b>4</b> Разослать</li></ol>
+    </div>
+    <svg class="gift float" viewBox="0 0 300 300" role="img" aria-label="Подарок">
+      <ellipse cx="150" cy="284" rx="110" ry="10" fill="#00000050"/>
+      <rect x="55" y="140" width="190" height="140" rx="8" fill="#c8243e"/>
+      <rect x="55" y="140" width="190" height="22" fill="#9e1830"/>
+      <rect x="136" y="140" width="28" height="140" fill="#f2c14e"/>
+      <rect x="42" y="104" width="216" height="40" rx="8" fill="#e0334f"/>
+      <rect x="136" y="104" width="28" height="40" fill="#f2c14e"/>
+      <path d="M150 104c-30-40-72-44-74-20s46 22 74 20z" fill="#f2c14e"/>
+      <path d="M150 104c30-40 72-44 74-20s-46 22-74 20z" fill="#e6ad2e"/>
+      <circle cx="150" cy="102" r="11" fill="#ffd56b"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section>
+      <h2>1. Праздник</h2>
+      <div class="grid">
+        <div>
+          <label for="title">Название</label>
+          <input type="text" id="title" placeholder="Семейный Санта 2027" maxlength="60">
+          <label for="budget">Бюджет</label>
+          <input type="text" id="budget" placeholder="200 000 сум" maxlength="40">
+          <label for="date">Когда дарим</label>
+          <input type="text" id="date" placeholder="31 декабря" maxlength="40">
+        </div>
+        <div>
+          <label for="msg">Сообщение для всех</label>
+          <textarea id="msg" maxlength="200" style="min-height:150px" placeholder="Встречаемся у мамы в 19:00. Подарки подписать!"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Люди и хотелки · <span class="count" id="cnt">0</span></h2>
+      <p class="hint">Хотелка, ссылка и фото — необязательно. До 3 фото на человека: они уменьшатся и поместятся прямо в ссылку.</p>
+      <div id="people" style="margin-top:14px"></div>
+      <div class="addbar">
+        <button type="button" id="add">+ Добавить человека</button>
+        <button type="button" class="ghost" id="bulkBtn">Вставить имена списком</button>
+      </div>
+      <div id="bulk">
+        <textarea id="bulkTxt" placeholder="По одному имени на строку"></textarea>
+        <button type="button" id="bulkAdd" style="margin-top:8px">Добавить всех</button>
+      </div>
+      <p class="status bad" id="dup"></p>
+    </section>
+
+    <section>
+      <h2>3. Жеребьёвка</h2>
+      <div class="grid">
+        <div>
+          <label for="groups">Кто не дарит друг другу</label>
+          <textarea id="groups" placeholder="Мама, Папа&#10;Дильноза, Жахонгир"></textarea>
+          <p class="hint">Одна группа на строку, имена через запятую: пары, семьи.</p>
+          <label class="check"><input type="checkbox" id="mutual"> Можно взаимно (А дарит Б, и Б дарит А)</label>
+        </div>
+        <div>
+          <div class="shuffle" id="shuffle"></div>
+          <button type="button" class="big" id="go">Провести жеребьёвку</button>
+          <p class="status" id="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" hidden>
+      <h2>4. Разослать</h2>
+      <p class="hint">У каждого своя ссылка: в ней зашифровано, кому он дарит и что тот хочет. Не открывай чужие — испортишь сюрприз себе.</p>
+      <div class="bar">
+        <button type="button" id="copyAll">Скопировать все ссылки</button>
+        <button type="button" class="ghost" id="redo">Перетянуть заново</button>
+      </div>
+      <textarea id="copybox" readonly></textarea>
+      <div id="rows"></div>
+    </section>
+
+    <section id="admin" hidden>
+      <h2>Админ-панель</h2>
+      <p class="hint">Все пары видишь только ты и только в этом браузере: на сайт они не попадают. Откроешь — сюрприз для себя испортишь.</p>
+      <label for="site">Адрес сайта для ссылок</label>
+      <input type="url" id="site" placeholder="https://имя.github.io/santa/">
+      <p class="hint">Пусто — ссылки ведут на тот адрес, где открыта страница сейчас.</p>
+      <div class="bar">
+        <button type="button" class="ghost" id="adminBtn">Показать все пары</button>
+      </div>
+      <p class="status" id="audit"></p>
+      <div class="scroll" id="adminTable" hidden></div>
+    </section>
+
+    <section>
+      <h2>Есть ссылка?</h2>
+      <label for="paste">Вставь свою ссылку, если она открылась без подарка</label>
+      <input type="text" id="paste" placeholder="https://…#s-…">
+      <p class="status bad" id="pasteErr"></p>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">Всё считается в браузере, сервера нет: данные живут в ссылках и в этом браузере.</div></footer>
+</div>
+
+<script>
+{
+const KEY = 'santa-2027-ded-moroz';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.trim().replace(/\s+/g, ' ');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shuffleArr = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const safeUrl = u => { try { const x = new URL(String(u || '').trim()); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+// photo: either a small inline image made by this page, or a file from this site's img/ folder
+const safePic = v => typeof v === 'string' && (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]{1,60000}$/.test(v) || /^img\/[a-z0-9-]{1,40}\.(webp|jpe?g|png)$/.test(v)) ? v : '';
+const picList = v => (Array.isArray(v) ? v : [v]).slice(0, 3).map(safePic).filter(Boolean);
+
+/* ---------- encoding: JSON → UTF-8 → XOR → base64url ---------- */
+const kb = new TextEncoder().encode(KEY);
+function enc(obj) {
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  let s = ''; b.forEach((x, i) => s += String.fromCharCode(x ^ kb[i % kb.length]));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function dec(t) {
+  const s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+  const b = Uint8Array.from(s, (c, i) => c.charCodeAt(0) ^ kb[i % kb.length]);
+  return JSON.parse(new TextDecoder().decode(b));
+}
+
+/* ---------- snow ---------- */
+const snow = $('snow'), sx = snow.getContext('2d');
+let flakes = [];
+function sizeSnow() {
+  snow.width = innerWidth * devicePixelRatio; snow.height = innerHeight * devicePixelRatio;
+  const n = Math.min(140, Math.round(innerWidth / 9));
+  flakes = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.4, s: .15 + Math.random() * .5, w: Math.random() * 6 }));
+}
+function tickSnow(t) {
+  const W = snow.width, H = snow.height, d = devicePixelRatio;
+  sx.clearRect(0, 0, W, H); sx.fillStyle = '#ffffffcc';
+  for (const f of flakes) {
+    f.y += f.s * .0016 * (1 + f.r / 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    const x = f.x * W + Math.sin(t / 1400 + f.w) * 14 * d;
+    sx.beginPath(); sx.arc(x, f.y * H, f.r * d, 0, 7); sx.fill();
+  }
+  requestAnimationFrame(tickSnow);
+}
+if (!reduced) { sizeSnow(); addEventListener('resize', sizeSnow); requestAnimationFrame(tickSnow); }
+
+/* ---------- garland ---------- */
+{
+  const cols = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#f2c14e', '#ff8fab'];
+  const n = Math.max(10, Math.min(28, Math.round(innerWidth / 48)));
+  $('bulbs').innerHTML = Array.from({ length: n }, (_, i) =>
+    `<i style="--c:${cols[i % cols.length]};--d:${(i % 3) * .5 + Math.random() * .3}s;--y:${8 + Math.abs(Math.sin(i * 1.57)) * 14}px"></i>`).join('');
+}
+
+/* ---------- confetti ---------- */
+const conf = $('confetti'), cx = conf.getContext('2d');
+function burst(x, y) {
+  if (reduced) return;
+  const d = devicePixelRatio; conf.width = innerWidth * d; conf.height = innerHeight * d;
+  const cols = ['#f2c14e', '#ff4d6d', '#06d6a0', '#4cc9f0', '#fff', '#ff8fab'];
+  const ps = Array.from({ length: 160 }, () => {
+    const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 10;
+    return { x: x * d, y: y * d, vx: Math.cos(a) * v * d, vy: (Math.sin(a) * v - 7) * d, s: (4 + Math.random() * 6) * d, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] };
+  });
+  const t0 = performance.now();
+  (function f(t) {
+    cx.clearRect(0, 0, conf.width, conf.height);
+    for (const p of ps) {
+      p.vy += .32 * d; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    }
+    if (t - t0 < 3500) requestAnimationFrame(f); else cx.clearRect(0, 0, conf.width, conf.height);
+  })(t0);
+}
+
+/* ---------- participant view ---------- */
+let gift = null;
+function showMe(token) {
+  let d; try { d = dec(token); } catch { return false; }
+  if (!d || typeof d !== 'object') return false;
+  d = { g: str(d.g, 60), r: str(d.r, 60), t: str(d.t, 60), b: str(d.b, 40), d: str(d.d, 40), m: str(d.m, 300), w: str(d.w, 400), u: str(d.u, 2000), p: picList(d.p),
+        n: Array.isArray(d.n) ? d.n.slice(0, 60).map(x => str(x, 60)).filter(Boolean) : [] };
+  if (!d.g || !d.r) return false;
+  gift = d;
+  $('org').style.display = 'none';
+  $('me').style.display = 'block';
+  $('me').className = '';
+  $('box').classList.remove('open', 'shake');
+  $('hello').textContent = 'Привет, ' + d.g + '!';
+  $('evName').textContent = (d.t ? d.t + ' · ' : '') + 'Твой подарок ждёт. Нажми на коробку.';
+  const pool = (d.n && d.n.length > 2 ? d.n : [d.r, d.g]).filter(x => x !== d.g);
+  const seq = []; for (let i = 0; i < 6; i++) seq.push(...shuffleArr(pool));
+  seq.push(d.r);
+  $('reel').innerHTML = seq.map(x => '<li>' + esc(x) + '</li>').join('');
+  $('reel').style.transition = 'none'; $('reel').style.transform = 'translateY(0)';
+  $('wTxt').textContent = d.w || 'Хотелку не написали — значит, удиви!';
+  $('wPics').replaceChildren(...d.p.map((src, i) => {
+    const im = document.createElement('img');
+    im.src = src; im.alt = 'Фото подарка ' + (i + 1); im.loading = 'lazy';
+    return im;
+  }));
+  const u = safeUrl(d.u); $('wLink').hidden = !u; $('wLink').href = u || '#';
+  if (u) $('wLink').textContent = 'Посмотреть подарок · ' + new URL(u).hostname.replace(/^www\./, '');
+  const info = [['Бюджет', d.b], ['Когда', d.d], ['Сообщение', d.m]].filter(x => x[1]);
+  $('info').innerHTML = info.map(x => '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>').join('');
+  scrollTo(0, 0);
+  return true;
+}
+function openGift() {
+  const me = $('me'), box = $('box');
+  if (me.classList.contains('spinning') || me.classList.contains('revealed') || box.classList.contains('shake')) return;
+  box.classList.add('shake');
+  setTimeout(() => {
+    box.classList.remove('shake'); box.classList.add('open');
+    const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2.5);
+    setTimeout(spin, reduced ? 0 : 900);
+  }, reduced ? 0 : 850);
+}
+function spin() {
+  const me = $('me'); me.classList.add('spinning');
+  const ul = $('reel'), n = ul.children.length, h = ul.children[0].getBoundingClientRect().height;
+  ul.style.transform = 'translateY(0)'; void ul.offsetWidth;
+  ul.style.transition = reduced ? 'none' : 'transform 4.2s cubic-bezier(.12,.7,.12,1)';
+  ul.style.transform = `translateY(${-(n - 1) * h}px)`;
+  setTimeout(() => {
+    me.classList.remove('spinning'); me.classList.add('revealed');
+    burst(innerWidth / 2, innerHeight / 3);
+  }, reduced ? 0 : 4400);
+}
+$('openBtn').addEventListener('click', openGift);
+$('box').addEventListener('click', openGift);
+$('box').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('s-') && showMe(h.slice(2))) return;
+  $('org').style.display = ''; $('me').style.display = 'none';
+}
+addEventListener('hashchange', route);
+
+/* ---------- organizer state ---------- */
+const SKEY = 'santa-v3';
+const START = [[''], [''], ['']];
+const START_GROUPS = '';
+let people = [], last = null;
+function save() {
+  const ev = Object.fromEntries(['title', 'budget', 'date', 'msg', 'groups'].map(k => [k, $(k).value]));
+  ev.mutual = $('mutual').checked;
+  ev.site = $('site').value;
+  try { localStorage.setItem(SKEY, JSON.stringify({ people, last, ev })); }
+  catch { $('dup').textContent = 'Браузер не дал сохранить данные (мало места?). Удали лишние фото.'; }
+}
+const cleanPerson = p => ({ name: str(p?.name, 40), wish: str(p?.wish, 400), url: str(p?.url, 2000), pics: picList(p?.pics ?? p?.pic) });
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SKEY));
+    if (s) {
+      people = Array.isArray(s.people) ? s.people.map(cleanPerson) : [];
+      last = Array.isArray(s.last) ? s.last.filter(x => typeof x?.name === 'string' && /^[A-Za-z0-9_-]+$/.test(x?.token || '')) : null;
+      if (s.ev) { ['title', 'budget', 'date', 'msg', 'groups', 'site'].forEach(k => $(k).value = str(s.ev[k], 3000)); $('mutual').checked = !!s.ev.mutual; }
+    }
+  } catch {}
+  if (!people.length && !$('groups').value) $('groups').value = START_GROUPS;
+  if (!people.length) people = START.map(([name, wish = '', pics = []]) => cleanPerson({ name, wish, pics }));
+}
+let uid = 0;
+function renderPeople() {
+  $('people').innerHTML = people.map((p, i) => `
+    <div class="person" data-i="${i}">
+      <div class="nm">
+        <input type="text" data-k="name" value="${esc(p.name)}" placeholder="Имя" aria-label="Имя участника ${i + 1}" maxlength="40">
+        <button type="button" class="ghost x" data-del="${i}" aria-label="Удалить">✕</button>
+      </div>
+      <div class="w">
+        <textarea data-k="wish" placeholder="Что хочет? Размер, цвет, «только не носки»…" maxlength="300" aria-label="Хотелка">${esc(p.wish)}</textarea>
+        <input type="url" data-k="url" value="${esc(p.url)}" placeholder="Ссылка на подарок (Uzum, WB…)" aria-label="Ссылка на подарок">
+        <div class="thumbs">
+          ${p.pics.map((src, j) => `<div class="photo"><img src="${esc(src)}" alt="Фото ${j + 1}"><button type="button" class="rm" data-rm="${i}:${j}" aria-label="Убрать фото ${j + 1}">✕</button></div>`).join('')}
+          ${p.pics.length < 3 ? `<label class="photo"><span>+ фото</span><input type="file" accept="image/jpeg,image/png,image/webp" data-file="${i}" id="f${i}-${uid}"></label>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+  uid++;
+  checkNames();
+}
+function checkNames() {
+  const list = people.map(p => norm(p.name || '')).filter(Boolean);
+  $('cnt').textContent = list.length;
+  const seen = {}, dups = new Set();
+  list.forEach(n => { const k = n.toLowerCase(); if (seen[k]) dups.add(k); seen[k] = 1; });
+  document.querySelectorAll('.person').forEach(el => {
+    const n = norm(people[+el.dataset.i].name || '').toLowerCase();
+    el.classList.toggle('dupe', dups.has(n));
+  });
+  $('dup').textContent = dups.size ? 'Одинаковые имена: ' + [...dups].join(', ') + '. Допиши букву или фамилию, чтобы различать.' : '';
+  return { list, dups };
+}
+
+$('people').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const i = +e.target.closest('.person').dataset.i;
+  people[i][k] = e.target.value; checkNames(); save();
+});
+$('people').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'), rm = e.target.closest('[data-rm]');
+  if (del) { people.splice(+del.dataset.del, 1); renderPeople(); save(); }
+  if (rm) { const [i, j] = rm.dataset.rm.split(':').map(Number); people[i].pics.splice(j, 1); renderPeople(); save(); }
+});
+$('people').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const i = +e.target.dataset.file;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 25e6) { $('dup').textContent = 'Нужна картинка JPG, PNG или WebP до 25 МБ.'; return; }
+  try { people[i].pics.push(await thumb(f)); people[i].pics = picList(people[i].pics); renderPeople(); save(); }
+  catch { $('dup').textContent = 'Не получилось открыть это фото. Попробуй JPG или PNG.'; }
+});
+// shrink a photo so it fits inside a link: longest side 200px, WebP
+async function thumb(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 200 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  let out = c.toDataURL('image/webp', .5);
+  if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', .55);
+  return out;
+}
+$('add').addEventListener('click', () => {
+  people.push(cleanPerson({})); renderPeople(); save();
+  const all = document.querySelectorAll('.person [data-k=name]'); all[all.length - 1].focus();
+});
+$('bulkBtn').addEventListener('click', () => { const b = $('bulk'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; $('bulkTxt').focus(); });
+$('bulkAdd').addEventListener('click', () => {
+  const names = $('bulkTxt').value.split('\n').map(norm).filter(Boolean);
+  people = people.filter(p => norm(p.name || '') || p.wish || p.url || p.pics.length);
+  names.forEach(n => people.push(cleanPerson({ name: n.slice(0, 40) })));
+  $('bulkTxt').value = ''; $('bulk').style.display = 'none'; renderPeople(); save();
+});
+['title', 'budget', 'date', 'msg', 'groups', 'mutual'].forEach(k => $(k).addEventListener('input', save));
+$('site').addEventListener('input', () => { save(); renderResult(); });
+
+/* ---------- draw ---------- */
+function draw(n, groups, mutual) {
+  const gid = Array(n).fill(-1);
+  groups.forEach((g, gi) => g.forEach(i => gid[i] = gi));
+  const ok = (a, b) => a !== b && !(gid[a] >= 0 && gid[a] === gid[b]);
+  const to = Array(n).fill(-1), taken = Array(n).fill(false);
+  const order = shuffleArr([...Array(n).keys()]);
+  let steps = 0;
+  function go(p) {
+    if (p === n) return true;
+    if (++steps > 200000) return false;
+    const a = order[p];
+    for (const b of shuffleArr([...Array(n).keys()].filter(b => !taken[b] && ok(a, b) && (mutual || to[b] !== a)))) {
+      to[a] = b; taken[b] = true;
+      if (go(p + 1)) return true;
+      to[a] = -1; taken[b] = false;
+    }
+    return false;
+  }
+  return go(0) ? to : null;
+}
+
+const baseUrl = () => (safeUrl($('site').value) || location.href).split('#')[0];
+const linkFor = x => baseUrl() + '#s-' + x.token;
+
+function renderResult() {
+  $('admin').hidden = !last;
+  if (!last) { $('result').hidden = true; return; }
+  $('result').hidden = false;
+  if (!$('adminTable').hidden) renderAdmin();
+  $('rows').innerHTML = last.map((x, i) => {
+    const url = linkFor(x);
+    const tg = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent('🎁 Тайный Санта: открой, кому ты даришь подарок');
+    const long = url.length > 3800;
+    return `<div class="row" style="--d:${i * 70}ms"><b>${esc(x.name)}</b>
+      <button type="button" class="ghost" data-copy="${i}">Копировать ссылку</button>
+      <a class="btn ghost" href="${esc(tg)}" target="_blank" rel="noopener">Telegram</a>
+      ${long ? '<small>Ссылка длинная из-за фото. Если Telegram её обрежет — отправь через «Копировать».</small>' : ''}</div>`;
+  }).join('');
+}
+async function copy(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(() => btn.textContent = old, 1500);
+  } catch { const b = $('copybox'); b.style.display = 'block'; b.value = text; b.focus(); b.select(); }
+}
+$('rows').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copy(linkFor(last[+b.dataset.copy]), b); });
+$('copyAll').addEventListener('click', e => copy(last.map(x => x.name + ':\n' + linkFor(x)).join('\n\n'), e.target));
+
+function parseGroups(list) {
+  const idx = {}; list.forEach((n, i) => idx[n.toLowerCase()] = i);
+  const groups = [], unknown = [];
+  $('groups').value.split('\n').map(l => l.split(',').map(norm).filter(Boolean)).filter(g => g.length > 1).forEach(g => {
+    const ids = []; g.forEach(n => { const i = idx[n.toLowerCase()]; i === undefined ? unknown.push(n) : ids.push(i); }); groups.push(ids);
+  });
+  return { groups, unknown };
+}
+
+/* ---------- admin: decode own links, show pairs, audit the rules ---------- */
+function renderAdmin() {
+  const rows = last.map(x => { try { const d = dec(x.token); return { g: str(d.g, 60), r: str(d.r, 60), w: str(d.w, 400), u: safeUrl(d.u), p: picList(d.p).length, t: x.token }; } catch { return null; } });
+  const ok = rows.filter(Boolean);
+  const names = ok.map(x => x.g), low = s => s.toLowerCase();
+  const { groups } = parseGroups(names);
+  const gid = {}; groups.forEach((g, gi) => g.forEach(i => gid[low(names[i])] = gi));
+  const map = {}; ok.forEach(x => map[low(x.g)] = low(x.r));
+  const problems = [];
+  if (ok.length !== rows.length) problems.push('есть повреждённые ссылки');
+  if (new Set(ok.map(x => low(x.r))).size !== ok.length) problems.push('кто-то получает два подарка');
+  ok.forEach(x => {
+    if (low(x.g) === low(x.r)) problems.push(x.g + ' дарит сам себе');
+    if (gid[low(x.g)] !== undefined && gid[low(x.g)] === gid[low(x.r)]) problems.push(x.g + ' → ' + x.r + ': одна группа');
+    if (!$('mutual').checked && map[low(x.r)] === low(x.g) && low(x.g) < low(x.r)) problems.push(x.g + ' ⇄ ' + x.r + ': взаимно');
+  });
+  const a = $('audit');
+  a.className = 'status ' + (problems.length ? 'bad' : 'ok');
+  a.textContent = problems.length ? 'Проблемы: ' + problems.join('; ') : `Проверено: ${ok.length} из ${ok.length} — никто не дарит себе, своей группе${$('mutual').checked ? '' : ' и взаимно'}, у каждого ровно один получатель.`;
+  $('adminTable').innerHTML = `<table><thead><tr><th>Санта</th><th></th><th>Дарит</th><th>Хотелка</th><th>Фото</th><th>Ссылка</th></tr></thead><tbody>` +
+    ok.map(x => `<tr><td>${esc(x.g)}</td><td class="arrow">→</td><td><b>${esc(x.r)}</b></td><td>${x.w ? esc(x.w.length > 60 ? x.w.slice(0, 60) + '…' : x.w) : '—'}${x.u ? ' · есть ссылка' : ''}</td><td>${x.p || '—'}</td>` +
+      `<td><a href="#s-${esc(x.t)}">открыть</a></td></tr>`).join('') + '</tbody></table>';
+}
+$('adminBtn').addEventListener('click', () => {
+  if (window.top !== window.self) { $('audit').textContent = 'Пары показываются только когда сайт открыт напрямую.'; return; }
+  const t = $('adminTable'); t.hidden = !t.hidden;
+  $('adminBtn').textContent = t.hidden ? 'Показать все пары' : 'Скрыть пары';
+  if (!t.hidden) renderAdmin(); else $('audit').textContent = '';
+});
+
+function run() {
+  const st = $('status'); st.className = 'status bad';
+  const { list, dups } = checkNames();
+  const ps = people.filter(p => norm(p.name || ''));
+  if (list.length < 3) { st.textContent = 'Нужно хотя бы 3 участника.'; return; }
+  if (dups.size) { st.textContent = 'Есть одинаковые имена — сделай их разными.'; return; }
+  const { groups, unknown } = parseGroups(list);
+  if (unknown.length) { st.textContent = 'В группах есть имена, которых нет в списке: ' + unknown.join(', '); return; }
+  const to = draw(list.length, groups, $('mutual').checked);
+  if (!to) { st.textContent = 'С такими правилами распределить нельзя. Убери часть групп или разреши взаимные пары.'; return; }
+
+  const ev = { t: norm($('title').value), b: norm($('budget').value), d: norm($('date').value), m: $('msg').value.trim() };
+  const evc = Object.fromEntries(Object.entries(ev).filter(x => x[1]));
+  const res = list.map((g, i) => {
+    const r = ps[to[i]];
+    const o = { g, r: list[to[i]], n: list, ...evc };
+    if (norm(r.wish || '')) o.w = r.wish.trim();
+    if (safeUrl(r.url)) o.u = safeUrl(r.url);
+    if (r.pics.length) o.p = picList(r.pics);
+    return { name: g, token: enc(o) };
+  });
+
+  // shuffle animation, then results
+  const btn = $('go'); btn.disabled = true; st.className = 'status'; st.textContent = 'Тянем бумажки из шапки…';
+  $('result').hidden = true;
+  $('shuffle').innerHTML = shuffleArr(list).map((n, i) => `<span style="--d:${(i % 5) * 90}ms;--r:${(Math.random() * 16 - 8).toFixed(1)}deg">${esc(n)}</span>`).join('');
+  setTimeout(() => {
+    $('shuffle').innerHTML = ''; btn.disabled = false;
+    last = res; save();
+    st.className = 'status ok'; st.textContent = 'Готово! ' + list.length + ' личных ссылок ниже.';
+    renderResult();
+    const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top);
+    setTimeout(() => $('result').scrollIntoView({ block: 'start' }), 600);
+  }, reduced ? 0 : 1800);
+}
+$('go').addEventListener('click', run);
+$('redo').addEventListener('click', () => { $('go').scrollIntoView({ block: 'center' }); run(); });
+
+$('paste').addEventListener('input', () => {
+  const v = $('paste').value.trim(), m = v.match(/#s-([A-Za-z0-9_-]+)/) || v.match(/^s?-?([A-Za-z0-9_-]{20,})$/);
+  $('pasteErr').textContent = '';
+  if (!v) return;
+  if (!m || !showMe(m[1])) $('pasteErr').textContent = 'Не похоже на ссылку Тайного Санты.';
+});
+
+load(); renderPeople(); renderResult(); route();
+}
+</script>
+</body>
+</html>
